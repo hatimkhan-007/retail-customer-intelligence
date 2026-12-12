@@ -1,12 +1,7 @@
 import pandas as pd
-from sklearn.model_selection import Min_Max_
+import matplotlib.pyplot as plt
+import seaborn as sns  
 
-df = pd.read_csv("../Dataset/customer_churn_dataset.csv")
+df = pd.read_csv("online_retail_II.csv")
 
-missing_before = df["age"].isna().sum()
-print(f"Missing values before imputation: {missing_before}")
-
-df["age"] = df["age"].fillna(df["age"].mean())
-
-missing_after = df["age"].isna().sum()
-print(f"Missing values after imputation: {missing_after}")
+df.drop(columns=['Description'], inplace=True)
