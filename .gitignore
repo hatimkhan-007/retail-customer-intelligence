@@ -1,0 +1,12 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local editor settings
+.vscode/settings.json
+
+# Test and tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
