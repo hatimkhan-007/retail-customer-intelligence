@@ -9,40 +9,39 @@ REQUIRED_COLUMNS = {
 	"Quantity",
 	"InvoiceDate",
 	"UnitPrice",
-	"CustomerID",
 	"Country",
 }
 
-
 def clean_data(data: pd.DataFrame) -> pd.DataFrame:
-	"""Return valid, non-cancelled retail transactions without mutating input."""
 	missing_columns = REQUIRED_COLUMNS.difference(data.columns)
 	if missing_columns:
 		missing = ", ".join(sorted(missing_columns))
 		raise ValueError(f"Dataset is missing required columns: {missing}")
-
 	cleaned = data.copy()
 	cleaned["InvoiceNo"] = cleaned["InvoiceNo"].astype("string").str.strip()
-	cleaned["CustomerID"] = pd.to_numeric(cleaned["CustomerID"], errors="coerce")
 	cleaned["Quantity"] = pd.to_numeric(cleaned["Quantity"], errors="coerce")
 	cleaned["UnitPrice"] = pd.to_numeric(cleaned["UnitPrice"], errors="coerce")
 	cleaned["InvoiceDate"] = pd.to_datetime(
 		cleaned["InvoiceDate"], errors="coerce", format="mixed", dayfirst=True
 	)
-
-	cleaned = cleaned.dropna(
-		subset=["InvoiceNo", "CustomerID", "Description", "InvoiceDate", "Quantity", "UnitPrice"]
-	)
-	cleaned = cleaned.loc[
-		~cleaned["InvoiceNo"].str.upper().str.startswith("C", na=False)
-		& cleaned["Quantity"].gt(0)
-		& cleaned["UnitPrice"].gt(0)
-		& cleaned["CustomerID"].mod(1).eq(0)
-	].copy()
-
-	cleaned["CustomerID"] = cleaned["CustomerID"].astype("int64").astype("string")
-	cleaned["InvoiceNo"] = cleaned["InvoiceNo"].astype("string")
 	cleaned["Description"] = cleaned["Description"].astype("string").str.strip()
+	if "CustomerID" in cleaned.columns:
+		cleaned = cleaned.drop(columns=["CustomerID"])
+	cleaned = cleaned.dropna(
+		subset=[
+			"InvoiceNo",
+				"Description",
+				"Quantity",
+				"InvoiceDate",
+				"UnitPrice"
+			])
+	cleaned = cleaned.loc[
+			~cleaned["InvoiceNo"].str.upper().str.startswith("C", na=False)
+			& cleaned["Quantity"].gt(0)
+			& cleaned["UnitPrice"].gt(0)
+			& cleaned["InvoiceNo"].ne("")
+			& cleaned["Description"].ne("")
+		].copy()
 	return cleaned.reset_index(drop=True)
 
 
@@ -58,3 +57,10 @@ def cleaning_summary(data: pd.DataFrame) -> dict[str, int]:
 	if "UnitPrice" in data:
 		summary["invalid_prices"] = int(data["UnitPrice"].le(0).sum())
 	return summary
+
+if __name__ == "__main__":
+	df = pd.read_excel("../data/Online Retail.xlsx")
+	cleaned_df = clean_data(df)
+	duplicates = cleaned_df[cleaned_df.duplicated(keep=False)]
+	print("Total duplicate records:", len(duplicates))
+	print(duplicates.head(20).to_string())
