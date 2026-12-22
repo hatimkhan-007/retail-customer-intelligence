@@ -64,3 +64,6 @@ if __name__ == "__main__":
 	duplicates = cleaned_df[cleaned_df.duplicated(keep=False)]
 	print("Total duplicate records:", len(duplicates))
 	print(duplicates.head(20).to_string())
+
+
+""" I have to check the duplicate records in the cleaned data. The code reads the Online Retail dataset, cleans it using the clean_data function, and then identifies and prints the total number of duplicate records along with the first 20 duplicate records. This helps in understanding the quality of the cleaned data and ensures that any duplicates are accounted for before further analysis. """
